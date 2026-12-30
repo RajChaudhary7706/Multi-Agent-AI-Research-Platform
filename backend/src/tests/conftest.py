@@ -14,7 +14,7 @@ class FakeLLM(BaseLLM):
         self.script = {k: list(v) for k, v in script.items()}
         self.calls: list[tuple[str, str]] = []
 
-    async def complete(self, *, function, system, user, temperature=0.2, json_mode=False):
+    async def complete(self, *, function, system, user, json_mode=False):
         self.calls.append((function, user))
         queue = self.script[function]
         return queue.pop(0) if len(queue) > 1 else queue[0]

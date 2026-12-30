@@ -8,7 +8,7 @@ class Settings(BaseSettings):
 
     openai_api_key: str = ""
     openai_base_url: str | None = None 
-    llm_model: str = "gpt-4o"
+    llm_model: str = "gpt-6-luna"
     tavily_api_key: str = ""
 
     max_sources: int = 5

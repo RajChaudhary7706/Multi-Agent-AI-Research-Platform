@@ -1,5 +1,6 @@
 import json
 
+import pytest
 from conftest import FakeLLM, FakeSearcher, j
 from fastapi.testclient import TestClient
 
@@ -8,15 +9,19 @@ from research.config import Settings
 from research.graph import build_graph
 
 
-def test_sse_stream(sources):
-    settings = Settings()
+@pytest.fixture(autouse=True)
+def fake_graph(monkeypatch, sources):
+    """Keep every API test off the real LLM and search clients."""
     llm = FakeLLM({
         "summarize": [j(relevant=True, key_points=["p"])],
         "write": ["Text [1]."],
         "verify": [j(passed=True, issues=[])],
     })
-    api.build_default_graph = lambda: build_graph(llm, FakeSearcher(sources), settings)
+    graph = build_graph(llm, FakeSearcher(sources), Settings())
+    monkeypatch.setattr(api, "build_default_graph", lambda: graph)
 
+
+def test_sse_stream():
     with TestClient(api.app) as client:
         r = client.post("/research", json={"topic": "topic X"})
     assert r.headers["content-type"].startswith("text/event-stream")

@@ -1,8 +1,8 @@
 """LLM abstraction.
 
 Every call names the *function* (summarize / write / verify). In Phase 1 that is
-just a label. In Phase 2 it becomes the TensorZero function name, so the gateway
-can route, fall back (GPT-4o → Groq) and track metrics per agent.
+just a label. In Phase 2 it becomes the gateway's model alias, so the gateway
+can route, fall back (OpenAI → Groq) and track metrics per agent.
 """
 
 import json
@@ -29,7 +29,6 @@ class BaseLLM(ABC):
         function: str,
         system: str,
         user: str,
-        temperature: float = 0.2,
         json_mode: bool = False,
     ) -> str: ...
 
@@ -47,7 +46,6 @@ class BaseLLM(ABC):
                 function=function,
                 system=full_system,
                 user=prompt,
-                temperature=0.0,
                 json_mode=True,
             )
             try:
@@ -70,13 +68,11 @@ class OpenAILLM(BaseLLM):
         function: str,
         system: str,
         user: str,
-        temperature: float = 0.2,
         json_mode: bool = False,
     ) -> str:
         kwargs = {"response_format": {"type": "json_object"}} if json_mode else {}
         resp = await self._client.chat.completions.create(
             model=self._model,
-            temperature=temperature,
             messages=[
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},

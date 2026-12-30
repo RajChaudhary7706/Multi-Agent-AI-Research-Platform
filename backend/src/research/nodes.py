@@ -84,7 +84,7 @@ class ResearchNodes:
                 f"Previous draft:\n{state.draft}\n\nFix these issues:\n{issues}"
             )
         draft = await self.llm.complete(
-            function="write", system=prompts.WRITE_SYSTEM, user=user, temperature=0.3
+            function="write", system=prompts.WRITE_SYSTEM, user=user
         )
         return {"draft": draft.strip(), "draft_count": state.draft_count + 1}
 
